@@ -191,3 +191,11 @@ Git was not initialized in the workspace. A new repository was initialized witho
 - No administrator session was available for end-to-end CRUD interaction in a browser. CRUD model behavior and data-safety rules are covered by the isolated administrator tests.
 - Matching/assignment, placement approvals, requirement uploads, attendance writes/hour calculations, evaluations, notification delivery, and reporting remain unimplemented. No adviser assignment relationship exists in the current schema.
 - The supplied visual reference image was unavailable locally; the textual design direction was used.
+
+## Phase 4 — Operational workflows
+
+- Added migration `002_phase4_operations.sql` (`adviser_students`), `database/seed_defaults.php`, timezone and lunch-break settings in `.env.example`.
+- Added `OperationsModel`, `OperationsController`, routes, role-grouped sidebar, notification bell with unread count, dashboard action queues, and views under `app/views/ops/`.
+- Workflows: student profile/skills/preferences, requirement upload + coordinator review, skill/preference/location matching, placement pending→approved→active→completed (or rejected/cancelled), attendance time in/out with supervisor verification, evaluations, adviser assignment, notifications, reports and CSV export.
+- Safety: role checks plus per-record ownership checks, CSRF on every POST, uploads validated by size/extension/MIME and stored outside `public/`, downloads authorized per role, CSV formula-injection guard, transactional slot checks.
+- Validation limits: PHP was not available where this phase was written, so the code was checked structurally only (bracket/quote balance across all PHP files); runtime verification is the checklist in INSTRUCTIONS.md Part 4. No new automated PHP tests were added for the same reason.

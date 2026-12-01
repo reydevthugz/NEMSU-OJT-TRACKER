@@ -44,6 +44,26 @@ $placement = $dashboardData['placement'] ?? null;
         <?php endforeach; ?>
     </section>
 
+    <?php require dirname(__DIR__) . '/ops/_actions.php'; ?>
+    <?php $mySkills = $dashboardExtras['skills'] ?? []; ?>
+    <section class="panel-card mb-4" aria-labelledby="my-skills-heading">
+        <div class="panel-heading">
+            <div>
+                <h2 class="h5 mb-1" id="my-skills-heading">My skills</h2>
+                <p class="text-muted mb-0">Skills the coordinator sees when matching you to a company (proficiency 1 to 5).</p>
+            </div>
+            <a class="btn btn-outline-primary" href="<?= app_escape(app_route_url('student/skills', $appBase)) ?>"><?= $mySkills === [] ? 'Add skills' : 'Manage skills' ?></a>
+        </div>
+        <?php if ($mySkills === []): ?>
+            <p class="text-muted mb-0">You have not added any skills yet.</p>
+        <?php else: ?>
+            <ul class="list-unstyled d-flex flex-wrap gap-2 mb-0">
+                <?php foreach ($mySkills as $skill): ?>
+                    <li><span class="status-badge status-neutral"><?= app_escape($skill['skill']) ?> · <?= (int) $skill['proficiency'] ?>/5</span></li>
+                <?php endforeach; ?>
+            </ul>
+        <?php endif; ?>
+    </section>
     <section class="panel-card" aria-labelledby="placement-heading">
         <div class="panel-heading">
             <div>

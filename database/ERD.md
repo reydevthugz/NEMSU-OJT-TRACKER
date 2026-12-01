@@ -1,4 +1,4 @@
-    # Entity Relationship Diagram
+# Entity Relationship Diagram
 
 The following Mermaid diagram documents the Phase 2 relational schema.
 
@@ -24,9 +24,11 @@ erDiagram
     requirement_types ||--o{ requirement_submissions : defines
     users o|--o{ requirement_submissions : reviews
     placements ||--o{ attendance_records : has
+    users ||--o{ adviser_students : advises
+    student_profiles ||--o| adviser_students : assigned_to
     users o|--o{ attendance_records : verifies
     placements ||--o{ evaluations : receives
-    users ||--o{ evaluations : supervisor           
+    users ||--o{ evaluations : supervisor
     users ||--o{ notifications : receives
 
     users {
@@ -71,4 +73,10 @@ erDiagram
         bigint supervisor_id FK
         tinyint rating
     }
-
+    adviser_students {
+        bigint id PK
+        bigint adviser_user_id FK
+        bigint student_profile_id UK,FK
+        bigint assigned_by FK
+    }
+```

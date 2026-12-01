@@ -26,6 +26,7 @@ declare(strict_types=1);
                 'pageTitle' => $pageTitle,
                 'pageKey' => $pageKey,
                 'appBase' => $appBase,
+                'unread' => $unreadNotifications ?? 0,
             ]); ?>
             <main class="content-area" id="main-content">
                 <?php app_render_component('page-header', [

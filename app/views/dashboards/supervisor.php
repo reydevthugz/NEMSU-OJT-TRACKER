@@ -19,11 +19,12 @@ declare(strict_types=1);
             <div class="col-12 col-sm-6 col-xl-4"><?php app_render_component('stat-card', ['stat' => $stat]); ?></div>
         <?php endforeach; ?>
     </section>
+    <?php require dirname(__DIR__) . '/ops/_actions.php'; ?>
     <section class="panel-card" aria-labelledby="trainees-heading">
         <div class="panel-heading">
             <div>
                 <h2 class="h5 mb-1" id="trainees-heading">Trainees at your linked companies</h2>
-                <p class="text-muted mb-0">Read-only placement records; attendance and evaluation actions are not enabled.</p>
+                <p class="text-muted mb-0">Use the Attendance and Evaluations pages to verify hours and rate trainees.</p>
             </div>
         </div>
         <?php if (($dashboardData['trainees'] ?? []) !== []): ?>
