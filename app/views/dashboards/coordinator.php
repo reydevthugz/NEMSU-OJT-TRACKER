@@ -10,7 +10,7 @@ declare(strict_types=1);
         <div>
             <p class="eyebrow mb-2">Coordinator workspace</p>
             <h2 class="h4 mb-2">OJT overview</h2>
-            <p class="mb-0 text-muted">Read-only totals from current student, company, position, placement, and requirement records.</p>
+            <p class="mb-0 text-muted">Totals from current student, company, position, placement, and requirement records.</p>
         </div>
         <span class="status-badge status-neutral"><i class="bi bi-bar-chart-line me-1" aria-hidden="true"></i>Current records</span>
     </section>
@@ -19,6 +19,7 @@ declare(strict_types=1);
             <div class="col-12 col-sm-6 col-xl-4"><?php app_render_component('stat-card', ['stat' => $stat]); ?></div>
         <?php endforeach; ?>
     </section>
+    <?php require dirname(__DIR__) . '/ops/_actions.php'; ?>
     <section class="panel-card" aria-labelledby="placement-status-heading">
         <div class="panel-heading">
             <div>

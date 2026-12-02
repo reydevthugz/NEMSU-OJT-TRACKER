@@ -36,3 +36,23 @@ function app_render_component(string $component, array $data = []): void
     extract($data, EXTR_SKIP);
     require $componentFiles[$component];
 }
+
+function app_csrf_field(): string
+{
+    return '<input type="hidden" name="csrf_token" value="' . app_escape(csrf_token()) . '">';
+}
+
+function app_format_hours(mixed $value): string
+{
+    return number_format((float) $value, 2);
+}
+
+function app_progress_percent(mixed $done, mixed $required): int
+{
+    $required = (float) $required;
+    if ($required <= 0) {
+        return 0;
+    }
+
+    return (int) max(0, min(100, floor(((float) $done / $required) * 100)));
+}

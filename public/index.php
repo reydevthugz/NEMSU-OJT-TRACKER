@@ -8,11 +8,7 @@ require_once dirname(__DIR__) . '/app/models/Program.php';
 require_once dirname(__DIR__) . '/app/models/DashboardModel.php';
 require_once dirname(__DIR__) . '/app/controllers/AuthController.php';
 require_once dirname(__DIR__) . '/app/controllers/AdminController.php';
-require_once dirname(__DIR__) . '/app/controllers/PlacementController.php';
-require_once dirname(__DIR__) . '/app/controllers/AdviserController.php';
-require_once dirname(__DIR__) . '/app/controllers/OperationalController.php';
-require_once dirname(__DIR__) . '/app/controllers/ReportController.php';
-require_once dirname(__DIR__) . '/app/controllers/StudentController.php';
+require_once dirname(__DIR__) . '/app/controllers/OperationsController.php';
 require_once dirname(__DIR__) . '/app/middleware/AuthMiddleware.php';
 
 start_secure_session();
@@ -28,6 +24,12 @@ if ($routeDefinition === null) {
 }
 
 $middleware = new AuthMiddleware();
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && $_POST === [] && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) {
+    set_flash('error', 'The upload was too large for the server settings. Use a file under 5 MB, or raise upload_max_filesize and post_max_size in php.ini.');
+    header('Location: ' . app_route_url($pageKey, app_base_path()), true, 303);
+    exit;
+}
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $actionValue = $_POST['action'] ?? '';
@@ -59,7 +61,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         'admin_requirement_create' => 'admin/requirements',
         'admin_requirement_update' => 'admin/requirements',
     ];
-    if (isset($adminActionPages[$action])) {
+    if (isset(OperationsController::ACTIONS[$action])) {
+        [$operationPage, $operationRoles] = OperationsController::ACTIONS[$action];
+        if ($pageKey !== $operationPage) {
+            http_response_code(404);
+            $pageKey = 'error/404';
+            $routeDefinition = $routeDefinitions[$pageKey];
+        } elseif (!$middleware->requireRole($operationRoles)) {
+            $pageKey = 'error/403';
+            $routeDefinition = $routeDefinitions[$pageKey];
+        } else {
+            try {
+                (new OperationsController(database_connection()))->handleAction($action, $pageKey);
+            } catch (Throwable) {
+                error_log('Operational action could not be started.');
+                set_flash('error', 'The requested change could not be completed.');
+                header('Location: ' . app_route_url($pageKey, app_base_path()), true, 303);
+                exit;
+            }
+        }
+    } elseif (isset($adminActionPages[$action])) {
         if ($pageKey !== $adminActionPages[$action]) {
             http_response_code(404);
             $pageKey = 'error/404';
@@ -82,105 +103,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $pageKey = 'error/404';
         $routeDefinition = $routeDefinitions[$pageKey];
     }
-
-    $adviserActions = ['adviser_assignment_create', 'adviser_assignment_deactivate'];
-    if (in_array($action, $adviserActions, true)) {
-        if ($pageKey !== 'admin/adviser-assignments') {
-            http_response_code(404);
-            $pageKey = 'error/404';
-            $routeDefinition = $routeDefinitions[$pageKey];
-        } elseif (!$middleware->requireRole(['admin'])) {
-            $pageKey = 'error/403';
-            $routeDefinition = $routeDefinitions[$pageKey];
-        } else {
-            (new AdviserController(new AdviserModel(database_connection())))->handleAdminAction($action);
-        }
-    }
-
-    $placementActions = [
-        'placement_assign',
-        'placement_approve',
-        'placement_reject',
-        'placement_activate',
-        'placement_complete',
-        'placement_cancel',
-    ];
-    if (in_array($action, $placementActions, true)) {
-        if ($pageKey !== 'coordinator/placements') {
-            http_response_code(404);
-            $pageKey = 'error/404';
-            $routeDefinition = $routeDefinitions[$pageKey];
-        } elseif (!$middleware->requireRole(['coordinator'])) {
-            $pageKey = 'error/403';
-            $routeDefinition = $routeDefinitions[$pageKey];
-        } else {
-            (new PlacementController(new PlacementModel(database_connection())))
-                ->handleAction($action);
-        }
-    }
-
-    $operationalActions = [
-        'attendance_submit', 'attendance_review', 'evaluation_submit',
-        'requirement_submit', 'requirement_review',
-        'notification_read', 'notification_read_all',
-    ];
-    if (in_array($action, $operationalActions, true)) {
-        $allowedRoles = match ($action) {
-            'attendance_submit', 'requirement_submit', 'notification_read', 'notification_read_all' => ['student'],
-            'attendance_review', 'evaluation_submit' => ['supervisor'],
-            'requirement_review' => ['coordinator'],
-            default => [],
-        };
-        $expectedPage = match ($action) {
-            'attendance_submit' => 'student/attendance',
-            'requirement_submit' => 'student/requirements',
-            'notification_read', 'notification_read_all' => 'student/notifications',
-            'attendance_review', 'evaluation_submit' => 'supervisor/workflow',
-            'requirement_review' => 'coordinator/requirements',
-            default => '',
-        };
-        if ($pageKey !== $expectedPage) {
-            http_response_code(404);
-            $pageKey = 'error/404';
-            $routeDefinition = $routeDefinitions[$pageKey];
-        } elseif (!$middleware->requireRole($allowedRoles)) {
-            $pageKey = 'error/403';
-            $routeDefinition = $routeDefinitions[$pageKey];
-        } else {
-            (new OperationalController(new OperationalModel(database_connection())))->handle($action);
-        }
-    }
-
-    if ($action === 'report_export') {
-        if ($pageKey !== 'reports/index') {
-            http_response_code(404);
-            $pageKey = 'error/404';
-            $routeDefinition = $routeDefinitions[$pageKey];
-        } elseif (!$middleware->requireRole(['admin', 'coordinator', 'adviser'])) {
-            $pageKey = 'error/403';
-            $routeDefinition = $routeDefinitions['error/403'];
-        } else {
-            (new ReportController(new ReportModel(database_connection())))->exportCsv();
-        }
-    }
-
-    if ($action === 'student_profile_update') {
-        if ($pageKey !== 'student/profile') {
-            http_response_code(404);
-            $pageKey = 'error/404';
-            $routeDefinition = $routeDefinitions[$pageKey];
-        } elseif (!$middleware->requireRole(['student'])) {
-            $pageKey = 'error/403';
-            $routeDefinition = $routeDefinitions[$pageKey];
-        } else {
-            (new StudentController(new User(database_connection())))->updateProfile();
-        }
-    }
 }
 
+if (!empty($routeDefinition['guest_only']) && is_authenticated()) {
+    redirect_to_dashboard(authenticated_role() ?? 'student');
+}
 if (isset($routeDefinition['allowed_roles']) && !$middleware->requireRole((array) $routeDefinition['allowed_roles'])) {
     $pageKey = 'error/403';
     $routeDefinition = $routeDefinitions[$pageKey];
+}
+if ($pageKey === 'download/requirement' || $pageKey === 'download/report') {
+    try {
+        $downloads = new OperationsController(database_connection());
+        if ($pageKey === 'download/requirement') {
+            $downloads->downloadRequirement();
+        }
+        $downloads->exportReport();
+    } catch (Throwable) {
+        error_log('File download failed.');
+        http_response_code(500);
+        echo 'The file could not be prepared.';
+        exit;
+    }
 }
 $scriptDirectory = str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/'));
 $assetBase = rtrim($scriptDirectory, '/');
@@ -188,7 +132,7 @@ $appBase = preg_replace('~/public$~', '', $assetBase) ?? $assetBase;
 $assetBase = $appBase;
 $pageTitle = $routeDefinition['title'];
 $pageSubtitle = $routeDefinition['subtitle'];
-$role = role_display_name(authenticated_role() ?? '') ?: ($routeDefinition['role'] ?? null);
+$role = $routeDefinition['role'] ?? null;
 $viewPath = dirname(__DIR__) . '/app/views/' . $routeDefinition['view'] . '.php';
 
 $programOptions = [];
@@ -198,13 +142,34 @@ $dashboardData = [];
 $dashboardLoadError = false;
 $studentPageData = [];
 $studentPageLoadError = false;
-$placementPageData = [];
-$placementPageLoadError = false;
-$adviserData = [];
-$adviserLoadError = false;
-$operationalData = [];
-$supervisorWorkflow = [];
-$reportData = [];
+$opsData = [];
+$dashboardExtras = [];
+$unreadNotifications = 0;
+
+$operationPages = [
+    'notifications', 'student/profile', 'student/skills', 'student/preferences', 'student/requirements',
+    'student/attendance', 'student/progress', 'coordinator/students', 'coordinator/student',
+    'coordinator/placements', 'coordinator/requirements', 'coordinator/reports', 'supervisor/attendance',
+    'supervisor/evaluations', 'adviser/students', 'adviser/student',
+];
+if (in_array($pageKey, $operationPages, true)) {
+    try {
+        $opsData = (new OperationsController(database_connection()))->pageData($pageKey);
+        if (!empty($opsData['not_found'])) {
+            http_response_code(404);
+            $pageKey = 'error/404';
+            $routeDefinition = $routeDefinitions[$pageKey];
+        } elseif (!empty($opsData['forbidden'])) {
+            $pageKey = 'error/403';
+            $routeDefinition = $routeDefinitions[$pageKey];
+        }
+    } catch (Throwable) {
+        error_log('Operational page could not be loaded.');
+        http_response_code(500);
+        $pageKey = 'error/500';
+        $routeDefinition = $routeDefinitions[$pageKey];
+    }
+}
 
 if ($pageKey === 'register') {
     try {
@@ -247,6 +212,26 @@ if (in_array($pageKey, [
     }
 }
 
+if (in_array($pageKey, [
+    'dashboard/student', 'dashboard/adviser', 'dashboard/coordinator', 'dashboard/supervisor', 'dashboard/admin',
+], true)) {
+    try {
+        $dashboardExtras = (new OperationsController(database_connection()))
+            ->dashboardExtras(authenticated_role() ?? '', (int) (authenticated_user()['user_id'] ?? 0));
+    } catch (Throwable) {
+        error_log('Dashboard action queue could not be loaded.');
+    }
+}
+
+if (($routeDefinition['layout'] ?? '') === 'app' && is_authenticated()) {
+    try {
+        $unreadNotifications = (new OperationsController(database_connection()))
+            ->unreadCount((int) (authenticated_user()['user_id'] ?? 0));
+    } catch (Throwable) {
+        $unreadNotifications = 0;
+    }
+}
+
 if (isset($routeDefinition['student_section'])) {
     try {
         $userId = (int) (authenticated_user()['user_id'] ?? 0);
@@ -258,81 +243,19 @@ if (isset($routeDefinition['student_section'])) {
     }
 }
 
-if ($pageKey === 'coordinator/placements') {
-    try {
-        $placementPageData = (new PlacementController(
-            new PlacementModel(database_connection())
-        ))->pageData();
-    } catch (Throwable) {
-        error_log('Placement management page could not be loaded.');
-        $placementPageLoadError = true;
-    }
-}
-
-if (in_array($pageKey, ['admin/adviser-assignments', 'adviser/students'], true)) {
-    try {
-        $controller = new AdviserController(new AdviserModel(database_connection()));
-        if ($pageKey === 'admin/adviser-assignments') {
-            $adviserData = $controller->adminPage();
-        } else {
-            $adviserData = $controller->studentsPage((int) (authenticated_user()['user_id'] ?? 0));
-        }
-    } catch (Throwable) {
-        error_log('Adviser page could not be loaded.');
-        $adviserLoadError = true;
-    }
-}
-
-if ($pageKey === 'supervisor/workflow') {
-    try {
-        $supervisorWorkflow = (new OperationalController(new OperationalModel(database_connection())))
-            ->supervisorAttendance((int) (authenticated_user()['user_id'] ?? 0));
-    } catch (Throwable) {
-        error_log('Supervisor workflow could not be loaded.');
-        http_response_code(500);
-        $pageKey = 'error/500';
-        $routeDefinition = $routeDefinitions[$pageKey];
-    }
-}
-
-if ($pageKey === 'coordinator/requirements') {
-    try {
-        $operationalData['submissions'] = (new OperationalModel(database_connection()))->requirementSubmissions();
-    } catch (Throwable) {
-        error_log('Requirement review page could not be loaded.');
-        http_response_code(500);
-        $pageKey = 'error/500';
-        $routeDefinition = $routeDefinitions[$pageKey];
-    }
-}
-
-if ($pageKey === 'reports/index') {
-    try {
-        $reportData = (new ReportController(new ReportModel(database_connection())))->pageData();
-    } catch (Throwable) {
-        error_log('Report page could not be loaded.');
-        http_response_code(500);
-        $pageKey = 'error/500';
-        $routeDefinition = $routeDefinitions[$pageKey];
-    }
-}
-
-if ($pageKey === 'student/attendance' || $pageKey === 'student/requirements') {
-    try {
-        $operationalModel = new OperationalModel(database_connection());
-        $operationalData['active_placement'] = $operationalModel->activePlacementForStudent((int) (authenticated_user()['user_id'] ?? 0));
-        $operationalData['requirement_types'] = $operationalModel->activeRequirementTypes();
-    } catch (Throwable) {
-        error_log('Student operational data could not be loaded.');
-    }
-}
-
-header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
-header('Pragma: no-cache');
-
 $pageTitle = $routeDefinition['title'];
 $pageSubtitle = $routeDefinition['subtitle'];
-$role = role_display_name(authenticated_role() ?? '') ?: ($routeDefinition['role'] ?? null);
+$role = $routeDefinition['role'] ?? null;
+if (($routeDefinition['layout'] ?? '') === 'app' && is_authenticated()) {
+    $role = match (authenticated_role()) {
+        'student' => 'Student',
+        'adviser' => 'Adviser',
+        'coordinator' => 'Coordinator',
+        'supervisor' => 'Company Supervisor',
+        'admin' => 'System Administrator',
+        default => $role,
+    };
+}
 $viewPath = dirname(__DIR__) . '/app/views/' . $routeDefinition['view'] . '.php';
 
 $layoutPath = match ($routeDefinition['layout']) {

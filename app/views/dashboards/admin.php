@@ -22,6 +22,10 @@ $adminShortcuts = [
     ['Company positions', 'admin/positions'],
     ['Skills catalog', 'admin/skills'],
     ['Requirement types', 'admin/requirements'],
+    ['Students & placements', 'coordinator/students'],
+    ['Placements', 'coordinator/placements'],
+    ['Requirement review', 'coordinator/requirements'],
+    ['Reports', 'coordinator/reports'],
 ];
 require __DIR__ . '/../admin/_feedback.php';
 ?>
@@ -48,6 +52,7 @@ require __DIR__ . '/../admin/_feedback.php';
         <?php endforeach; ?>
     </div>
 </section>
+<?php require dirname(__DIR__) . '/ops/_actions.php'; ?>
 <section class="panel-card">
     <div class="panel-heading">
         <div>

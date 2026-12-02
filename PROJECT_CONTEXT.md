@@ -10,7 +10,7 @@ NEMSU OJT TRACKER is the On-the-Job Training Placement and Monitoring System for
 - Support the intended OJT participants and coordinators through a centralized application.
 - Establish a secure, maintainable foundation before implementing operational modules.
 
-These objectives describe the intended system; Phase 0 does not implement placement or monitoring functionality.
+Phase 0 implemented only the foundation; placement and monitoring workflows were added in Phase 4.
 
 ## Target users
 
@@ -18,9 +18,9 @@ The user roles are students, advisers, coordinators, company supervisors, and ad
 
 ## System modules and current scope
 
-Implemented foundation features include student registration and sign-in, role-protected workspaces, administrator account/reference-data management, read-only student record pages, role-specific database-backed summaries, and account-scoped notifications.
+Implemented features include student registration and sign-in, role-protected workspaces, administrator account/reference-data management, role-specific database-backed summaries, and account-scoped notifications (Phases 2 to 3.5), plus the Phase 4 operational workflows: student profile/skills/preferences editing, requirement uploads and coordinator review, skill-based placement matching, placement approve/start/complete, attendance time in/out with supervisor verification and hour totals, supervisor evaluations, adviser assignment and monitoring, notification delivery on workflow events, and reports with CSV export.
 
-The broader product may later include placement matching/assignment, coordinator approval, document submissions, attendance verification, OJT-hour calculations, progress actions, supervisor evaluations, notification delivery, and reports. Those operational workflows are not implemented by the current build.
+Not implemented: daily journals, biometric/GPS attendance, email/SMS notifications, and automated PHP tests for the Phase 4 code.
 
 ## Technology stack
 
@@ -44,17 +44,17 @@ The application uses a lightweight MVC-inspired structure: controllers, models, 
 ## Important business rules
 
 - Public registration creates student accounts only; passwords are hashed and role access is enforced server-side.
-- Student record views are scoped to the signed-in student's profile; supervisor placement summaries are scoped to linked companies.
-- The current schema has no adviser-to-student assignment relationship, so the adviser dashboard does not expose student records.
+- Student record views are scoped to the signed-in student's profile; supervisor placement, attendance, and evaluation access is scoped to linked companies; advisers see only students assigned to them through `adviser_students`.
+- Placement flow: coordinator assigns (pending) → approves → starts (active) → completes once verified hours reach the required hours. Only one pending/approved/active placement per student; position slots cannot be overbooked.
+- Only supervisor-verified attendance counts toward OJT hours. Requirement files are stored under `storage/uploads` (outside `public/`) and served only through an authorization check.
 - Administrator management preserves the official BSCS program, prevents unsafe self-demotion/deactivation, respects company/placement relationships and capacity rules, and uses status changes rather than deleting master records.
-- Placement matching/assignment, approval, attendance verification, OJT-hour calculations, and evaluations remain unavailable until their business rules are approved and implemented.
+- Matching is a recommendation only (required-skill coverage, preference rank, location); the coordinator makes the assignment.
 
 ## Development restrictions
 
 - Use native PHP; do not introduce a PHP framework.
 - Keep the frontend to Bootstrap 5, custom CSS, and vanilla JavaScript.
 - Do not commit credentials or expose private configuration under `public/`.
-- Do not create operational database tables or implement future-phase modules during Phase 0.
 - Preserve existing project history and files when developing subsequent phases.
 
 ## Development phases
@@ -64,10 +64,11 @@ The application uses a lightweight MVC-inspired structure: controllers, models, 
 - Phase 2: Relational database design, native migrations, secure student registration/login/logout, sessions, CSRF, and reusable server-side role middleware.
 - Phase 3: Administrator account/reference-data management and read-only role/student records.
 - Phase 3.5: Global UI theme and unified public, authentication, and application layouts.
-- Subsequent phases: To be defined and approved by the project owner. Full placement, requirement-submission, attendance, evaluation, notification-delivery, and reporting workflows remain unimplemented.
+- Phase 4: Operational workflows (migration `002_phase4_operations.sql`), documented in INSTRUCTIONS.md. Runtime verification follows its Part 4 checklist.
+- Subsequent phases: To be defined and approved by the project owner.
 
 ## Current implementation status
 
-The Phase 2 schema migration is complete. Student registration, login/logout, session security, CSRF protection, and role middleware remain in place. Phase 3 administrator management and read-only, role-scoped dashboard/student views are available. The current MySQL verification confirmed 17 tables and one configured program; the rollback test verified that program is the official BSCS record. The global UI uses Royal Blue `#4169E1`, Orange `#F28C28`, Indigo Gray `#64748B`, white surfaces, and dark blue `#203D78`. The public home page presents the system introduction, available foundation features, intended users, and account links without exposing protected dashboards. Operational placement workflows remain inactive.
+The Phase 2 schema migration is complete. Student registration, login/logout, session security, CSRF protection, and role middleware remain in place. Phase 3 administrator management and read-only, role-scoped dashboard/student views are available. The current MySQL verification confirmed 17 tables and one configured program; the rollback test verified that program is the official BSCS record. The global UI uses Royal Blue `#4169E1`, Orange `#F28C28`, Indigo Gray `#64748B`, white surfaces, and dark blue `#203D78`. The public home page presents the system introduction, available foundation features, intended users, and account links without exposing protected dashboards. Phase 4 operational workflows are active after migration 002 is applied.
 
 The official BSCS program is protected from administrative edits. Initial administrator provisioning is an explicit CLI operation, and the application does not create a default account.

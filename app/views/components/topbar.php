@@ -20,9 +20,10 @@ $dashboard = dashboard_page_for_role((string) ($currentUser['role'] ?? ''));
         </nav>
     </div>
     <div class="topbar-actions">
-        <?php if ($role === 'Student'): ?>
-            <a class="topbar-notifications" aria-label="Notifications" href="<?= app_escape(app_route_url('student/notifications', $appBase)) ?>"><i class="bi bi-bell" aria-hidden="true"></i></a>
-        <?php endif; ?>
+        <a class="topbar-notifications position-relative" aria-label="Notifications<?= ($unread ?? 0) > 0 ? ' (' . (int) $unread . ' unread)' : '' ?>" href="<?= app_escape(app_route_url('notifications', $appBase)) ?>">
+            <i class="bi bi-bell" aria-hidden="true"></i>
+            <?php if (($unread ?? 0) > 0): ?><span class="badge rounded-pill text-bg-warning position-absolute top-0 start-100 translate-middle"><?= (int) $unread ?></span><?php endif; ?>
+        </a>
         <div class="dropdown">
             <button class="profile-button dropdown-toggle" aria-label="Account menu" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                 <span class="avatar avatar-small" aria-hidden="true"><?= app_escape(substr((string) ($currentUser['name'] ?? $role), 0, 1)) ?></span>

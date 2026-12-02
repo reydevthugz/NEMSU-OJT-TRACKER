@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+$advisees = $dashboardExtras['students'] ?? [];
 ?>
 <?php if ($dashboardLoadError): ?>
     <div class="alert alert-danger" role="alert">The adviser workspace could not be loaded. Please try again later.</div>
@@ -10,52 +11,42 @@ declare(strict_types=1);
         <div>
             <p class="eyebrow mb-2">Adviser workspace</p>
             <h2 class="h4 mb-2">Student monitoring</h2>
-            <p class="mb-0 text-muted">Adviser access is active for this account.</p>
+            <p class="mb-0 text-muted">Track the placement, requirements, and verified hours of the students assigned to you.</p>
         </div>
-        <span class="status-badge status-neutral"><i class="bi bi-shield-check me-1" aria-hidden="true"></i>Protected workspace</span>
+        <span class="status-badge status-neutral"><i class="bi bi-people me-1" aria-hidden="true"></i><?= count($advisees) ?> advisee(s)</span>
     </section>
-    <?php $assignedStudents = $dashboardData['assigned_students'] ?? []; ?>
-    <?php if ($assignedStudents !== []): ?>
-        <section class="panel-card mb-4" aria-labelledby="adviser-students-heading">
-            <div class="panel-heading">
-                <div>
-                    <h2 class="h5 mb-1" id="adviser-students-heading">Assigned students</h2>
-                    <p class="text-muted mb-0"><?= (int) ($dashboardData['assigned_student_count'] ?? count($assignedStudents)) ?> active assignment(s).</p>
-                </div>
-            </div>
-            <div class="table-responsive">
-                <table class="table data-table align-middle">
-                    <thead><tr><th>Student</th><th>Number</th><th>Program</th><th>Placement</th><th>Status</th></tr></thead>
-                    <tbody>
-                    <?php foreach ($assignedStudents as $student): ?>
-                        <tr>
-                            <td><strong><?= app_escape($student['name']) ?></strong><div class="small text-muted"><?= app_escape($student['email']) ?></div></td>
-                            <td><?= app_escape($student['student_number']) ?></td>
-                            <td><?= app_escape($student['program_code']) ?></td>
-                            <td><?= app_escape(($student['company_name'] ?: '—') . ' / ' . ($student['position_title'] ?: '—')) ?></td>
-                            <td><?php if ($student['placement_status']): app_render_component('status-badge', ['status' => $student['placement_status']]); else: ?><span class="text-muted">No placement</span><?php endif; ?></td>
-                        </tr>
-                    <?php endforeach; ?>
-                    </tbody>
-                </table>
-            </div>
-        </section>
-    <?php else: ?>
-        <?php app_render_component('empty-state', [
-            'icon' => 'bi-person-workspace',
-            'title' => 'No adviser assignments are available',
-            'message' => 'An administrator must assign active students to this adviser account.',
-        ]); ?>
-    <?php endif; ?>
-    <section class="panel-card mt-4" aria-labelledby="adviser-notifications-heading">
+    <section class="panel-card mb-4" aria-labelledby="advisees-heading">
         <div class="panel-heading">
-            <div>
-                <h2 class="h5 mb-1" id="adviser-notifications-heading">Recent notifications</h2>
-                <p class="text-muted mb-0">Latest notices addressed to your account.</p>
-            </div>
+            <div><h2 id="advisees-heading">My advisees</h2><p>Open a student for the full read-only record.</p></div>
+            <a class="btn btn-outline-primary" href="<?= app_escape(app_route_url('adviser/students', $appBase)) ?>">View all</a>
         </div>
-        <?php app_render_component('notification-list', [
-            'notifications' => $dashboardData['recent_notifications'] ?? [],
-        ]); ?>
+        <?php if ($advisees === []): ?>
+            <?php app_render_component('empty-state', [
+                'icon' => 'bi-person-workspace',
+                'title' => 'No advisees yet',
+                'message' => 'The OJT coordinator assigns students to advisers from the Students page.',
+            ]); ?>
+        <?php else: ?>
+            <?php app_render_component('data-table', [
+                'caption' => 'Assigned advisees',
+                'columns' => [
+                    ['key' => 'name', 'label' => 'Student'],
+                    ['key' => 'student_number', 'label' => 'Number'],
+                    ['key' => 'placement_status', 'label' => 'Placement', 'type' => 'status'],
+                    ['key' => 'verified_hours', 'label' => 'Verified hours'],
+                ],
+                'rows' => array_map(static function (array $row): array {
+                    $row['placement_status'] = $row['placement_status'] ?? 'Not assigned';
+
+                    return $row;
+                }, array_slice($advisees, 0, 8)),
+            ]); ?>
+        <?php endif; ?>
+    </section>
+    <section class="panel-card" aria-labelledby="adviser-notifications-heading">
+        <div class="panel-heading">
+            <div><h2 id="adviser-notifications-heading">Recent notifications</h2><p>Latest notices addressed to your account.</p></div>
+        </div>
+        <?php app_render_component('notification-list', ['notifications' => $dashboardData['recent_notifications'] ?? []]); ?>
     </section>
 <?php endif; ?>

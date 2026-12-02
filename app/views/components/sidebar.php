@@ -4,45 +4,72 @@ declare(strict_types=1);
 
 $navigation = [
     'Student' => [
-        ['Dashboard', 'dashboard/student', 'bi-grid-1x2'],
-        ['My profile', 'student/profile', 'bi-person-vcard'],
-        ['My skills', 'student/skills', 'bi-lightning'],
-        ['Company preferences', 'student/preferences', 'bi-heart'],
-        ['My placement', 'student/placement', 'bi-briefcase'],
-        ['OJT requirements', 'student/requirements', 'bi-files'],
-        ['Attendance', 'student/attendance', 'bi-calendar-check'],
-        ['OJT progress', 'student/progress', 'bi-graph-up'],
-        ['Notifications', 'student/notifications', 'bi-bell'],
+        'Overview' => [
+            ['Dashboard', 'dashboard/student', 'bi-grid-1x2'],
+        ],
+        'OJT records' => [
+            ['My profile', 'student/profile', 'bi-person-vcard'],
+            ['My skills', 'student/skills', 'bi-lightning'],
+            ['Company preferences', 'student/preferences', 'bi-heart'],
+            ['My placement', 'student/placement', 'bi-briefcase'],
+            ['OJT requirements', 'student/requirements', 'bi-files'],
+            ['Attendance', 'student/attendance', 'bi-calendar-check'],
+            ['OJT progress', 'student/progress', 'bi-graph-up'],
+            ['Notifications', 'notifications', 'bi-bell'],
+        ],
     ],
     'Adviser' => [
-        ['Dashboard', 'dashboard/adviser', 'bi-grid-1x2'],
-        ['Assigned students', 'adviser/students', 'bi-person-vcard'],
-        ['OJT reports', 'reports/index', 'bi-file-earmark-bar-graph'],
+        'Overview' => [['Dashboard', 'dashboard/adviser', 'bi-grid-1x2']],
+        'Monitoring' => [
+            ['My advisees', 'adviser/students', 'bi-people'],
+            ['Notifications', 'notifications', 'bi-bell'],
+        ],
     ],
     'Coordinator' => [
-        ['Dashboard', 'dashboard/coordinator', 'bi-grid-1x2'],
-        ['Placements', 'coordinator/placements', 'bi-briefcase'],
-        ['Requirement review', 'coordinator/requirements', 'bi-card-checklist'],
-        ['OJT reports', 'reports/index', 'bi-file-earmark-bar-graph'],
+        'Overview' => [['Dashboard', 'dashboard/coordinator', 'bi-grid-1x2']],
+        'OJT management' => [
+            ['Students', 'coordinator/students', 'bi-mortarboard'],
+            ['Placements', 'coordinator/placements', 'bi-diagram-3'],
+            ['Requirement review', 'coordinator/requirements', 'bi-files'],
+            ['Reports', 'coordinator/reports', 'bi-bar-chart-line'],
+            ['Notifications', 'notifications', 'bi-bell'],
+        ],
     ],
     'Company Supervisor' => [
-        ['Dashboard', 'dashboard/supervisor', 'bi-grid-1x2'],
-        ['Attendance & evaluations', 'supervisor/workflow', 'bi-calendar2-check'],
+        'Overview' => [['Dashboard', 'dashboard/supervisor', 'bi-grid-1x2']],
+        'Trainees' => [
+            ['Attendance', 'supervisor/attendance', 'bi-calendar-check'],
+            ['Evaluations', 'supervisor/evaluations', 'bi-clipboard-check'],
+            ['Notifications', 'notifications', 'bi-bell'],
+        ],
     ],
     'System Administrator' => [
-        ['Dashboard', 'dashboard/admin', 'bi-grid-1x2'],
-        ['User accounts', 'admin/users', 'bi-people'],
-        ['Academic programs', 'admin/programs', 'bi-journal-bookmark'],
-        ['Companies', 'admin/companies', 'bi-buildings'],
-        ['Company supervisors', 'admin/supervisors', 'bi-person-video3'],
-        ['Company positions', 'admin/positions', 'bi-briefcase'],
-        ['Skills catalog', 'admin/skills', 'bi-lightning'],
-        ['Requirement types', 'admin/requirements', 'bi-card-checklist'],
-        ['Adviser assignments', 'admin/adviser-assignments', 'bi-person-check'],
-        ['OJT reports', 'reports/index', 'bi-file-earmark-bar-graph'],
+        'Overview' => [['Dashboard', 'dashboard/admin', 'bi-grid-1x2']],
+        'Management' => [
+            ['User accounts', 'admin/users', 'bi-people'],
+            ['Academic programs', 'admin/programs', 'bi-journal-bookmark'],
+            ['Companies', 'admin/companies', 'bi-buildings'],
+            ['Company supervisors', 'admin/supervisors', 'bi-person-video3'],
+            ['Company positions', 'admin/positions', 'bi-briefcase'],
+            ['Skills catalog', 'admin/skills', 'bi-lightning'],
+            ['Requirement types', 'admin/requirements', 'bi-card-checklist'],
+        ],
+        'OJT operations' => [
+            ['Students', 'coordinator/students', 'bi-mortarboard'],
+            ['Placements', 'coordinator/placements', 'bi-diagram-3'],
+            ['Requirement review', 'coordinator/requirements', 'bi-files'],
+            ['Reports', 'coordinator/reports', 'bi-bar-chart-line'],
+        ],
     ],
 ];
-$items = $navigation[$role] ?? [];
+$groups = $navigation[$role] ?? [];
+$activeAliases = [
+    'admin/user' => 'admin/users',
+    'coordinator/student' => 'coordinator/students',
+    'adviser/student' => 'adviser/students',
+    'student/placement' => 'student/placement',
+];
+$currentRoute = $activeAliases[$activePage] ?? $activePage;
 ?>
 <div class="sidebar-inner">
     <a class="sidebar-brand" href="<?= app_escape(app_route_url('home', $appBase)) ?>">
@@ -54,26 +81,20 @@ $items = $navigation[$role] ?? [];
         <span class="sidebar-role-name"><?= app_escape($role) ?></span>
     </div>
     <nav class="sidebar-navigation" aria-label="<?= app_escape($role) ?> navigation">
-        <p class="sidebar-section-label">Overview</p>
-        <ul class="sidebar-nav-list">
-            <?php foreach ($items as $index => [$label, $route, $icon]): ?>
-                <?php if ($index === 1): ?>
-                    </ul>
-                    <p class="sidebar-section-label"><?= $role === 'System Administrator' ? 'Management' : 'OJT records' ?></p>
-                    <ul class="sidebar-nav-list">
-                <?php endif; ?>
-                    <?php
-                    $isActive = $activePage === $route
-                        || ($route === 'admin/users' && $activePage === 'admin/user');
-                    ?>
-                <li>
+        <?php foreach ($groups as $groupLabel => $items): ?>
+            <p class="sidebar-section-label"><?= app_escape($groupLabel) ?></p>
+            <ul class="sidebar-nav-list">
+                <?php foreach ($items as [$label, $route, $icon]): ?>
+                    <?php $isActive = $currentRoute === $route; ?>
+                    <li>
                         <a class="sidebar-link<?= $isActive ? ' is-active' : '' ?>" href="<?= app_escape(app_route_url($route, $appBase)) ?>"<?= $isActive ? ' aria-current="page"' : '' ?>>
                             <i class="bi <?= app_escape($icon) ?>" aria-hidden="true"></i>
                             <span><?= app_escape($label) ?></span>
                         </a>
-                </li>
-            <?php endforeach; ?>
-        </ul>
+                    </li>
+                <?php endforeach; ?>
+            </ul>
+        <?php endforeach; ?>
     </nav>
     <div class="sidebar-bottom">
         <div>North Eastern Mindanao State University</div>

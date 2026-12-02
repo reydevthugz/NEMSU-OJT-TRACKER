@@ -182,7 +182,8 @@
     display: grid;
     width: 100%;
     min-height: 100vh;
-    grid-template-columns: clamp(320px, 36vw, 480px) minmax(0, 1fr);
+    grid-template-columns: minmax(300px, 0.82fr) minmax(0, 1.18fr);
+    background: var(--surface);
 }
 
 .auth-brand-panel {
@@ -193,8 +194,6 @@
     background: var(--primary);
     color: var(--surface);
     padding: clamp(2rem, 5vw, 5.5rem);
-    min-width: 0;
-    overflow: hidden;
 }
 
 .auth-brand-panel .brand-mark {
@@ -213,7 +212,6 @@
     font-size: clamp(2rem, 4vw, 3.25rem);
     font-weight: 750;
     line-height: 1.13;
-    overflow-wrap: anywhere;
 }
 
 .auth-brand-footer {
@@ -285,9 +283,6 @@
     display: grid;
     place-items: center;
     padding: 2rem clamp(1.5rem, 7vw, 7rem);
-    min-width: 0;
-    width: 100%;
-    overflow-x: hidden;
 }
 
 .auth-content-inner {
@@ -471,7 +466,17 @@
 
 .auth-back-link {
     margin-bottom: 1.5rem;
+}
+
+.auth-back-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.6rem;
+    border-radius: 0.65rem;
+    padding: 0.55rem 0.85rem;
     font-size: 0.875rem;
+    font-weight: 700;
 }
 
 .app-shell {
@@ -481,19 +486,20 @@
     grid-template-columns: 260px minmax(0, 1fr);
 }
 
-.app-main {
-    grid-column: 2;
-    grid-row: 1;
-    display: block;
+.app-body {
     width: 100%;
-    min-width: 0;
+    min-width: 320px;
+}
+
+.app-main {
+    display: block;
+    grid-column: 2;
+    width: 100%;
     max-width: 100%;
-    overflow-x: hidden;
+    min-width: 0;
 }
 
 .app-sidebar {
-    grid-column: 1;
-    grid-row: 1;
     position: sticky;
     z-index: 1020;
     top: 0;
@@ -502,6 +508,8 @@
     background: var(--primary);
     color: var(--surface);
     box-shadow: 0 0.1rem 0.7rem var(--shadow-color);
+    grid-column: 1;
+    width: 260px;
 }
 
 .sidebar-inner {
@@ -694,10 +702,9 @@
 }
 
 .content-area {
-    display: block;
     width: 100%;
     max-width: 1600px;
-    min-height: 12rem;
+    min-width: 0;
     padding: 1.5rem clamp(1rem, 2.5vw, 2rem) 2rem;
 }
 
@@ -758,6 +765,7 @@
 
 .panel-card {
     padding: 1.25rem;
+    min-width: 0;
 }
 
 .panel-heading {
@@ -890,9 +898,8 @@
 }
 
 .data-table-wrap {
-    border: 1px solid var(--border);
-    border-radius: 0.75rem;
-    background: var(--surface);
+    max-width: 100%;
+    overflow-x: auto;
 }
 
 .data-table {
@@ -1033,55 +1040,6 @@
     font-weight: 800;
 }
 
-.sidebar-backdrop {
-    display: none;
-}
-
-.attendance-verification-table {
-    width: 100%;
-    min-width: 760px;
-    table-layout: fixed;
-}
-
-.attendance-verification-table th:nth-child(1) { width: 12%; }
-.attendance-verification-table th:nth-child(2) { width: 25%; }
-.attendance-verification-table th:nth-child(3) { width: 12%; }
-.attendance-verification-table th:nth-child(4) { width: 7%; }
-.attendance-verification-table th:nth-child(5) { width: 11%; }
-.attendance-verification-table th:nth-child(6) { width: 33%; }
-
-.attendance-verification-table td,
-.attendance-verification-table th {
-    vertical-align: middle;
-}
-
-.attendance-verification-table td:nth-child(2) {
-    overflow-wrap: anywhere;
-}
-
-.attendance-review-form {
-    display: flex;
-    width: 100%;
-    min-width: 0;
-    align-items: center;
-    gap: 0.35rem;
-}
-
-.attendance-review-form .form-select {
-    flex: 0 0 5.75rem;
-    width: 5.75rem;
-}
-
-.attendance-review-form .form-control {
-    flex: 1 1 auto;
-    width: auto;
-    min-width: 0;
-}
-
-.attendance-review-form .btn {
-    flex: 0 0 auto;
-}
-
 @media (max-width: 767.98px) {
     .home-topbar {
         flex-wrap: wrap;
@@ -1123,6 +1081,7 @@
 
     .auth-brand-panel h1,
     .auth-brand-copy,
+    .auth-illustration,
     .auth-brand-footer {
         display: none;
     }
@@ -1207,6 +1166,24 @@
         gap: 0.2rem;
         padding: 0.75rem 0.9rem;
     }
+
+    .panel-heading {
+        flex-wrap: wrap;
+    }
+
+    .panel-heading form,
+    .panel-heading .btn {
+        width: 100%;
+    }
+
+    .notification-meta {
+        flex-direction: column;
+        gap: 0.25rem;
+    }
+
+    .notification-meta time {
+        text-align: left;
+    }
 }
 
 @media (max-width: 400px) {
@@ -1230,4 +1207,167 @@
     .sidebar-toggle {
         padding: 0.25rem 0.4rem;
     }
+}
+
+/* Skills (student) */
+.skill-summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-bottom: 1.25rem;
+}
+
+.skill-summary-item {
+    flex: 1 1 140px;
+    padding: 0.75rem 1rem;
+    border-radius: 0.75rem;
+    background: var(--primary-soft);
+    color: var(--primary);
+}
+
+.skill-summary-item small {
+    display: block;
+    color: var(--text-secondary);
+    font-size: 0.75rem;
+}
+
+.skill-summary-item strong {
+    font-size: 1.35rem;
+}
+
+.level-picker {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.level-picker input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.level-picker label {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 4.5rem;
+    padding: 0.5rem 0.65rem;
+    border: 1px solid var(--border);
+    border-radius: 0.75rem;
+    background: var(--surface);
+    color: var(--text-secondary);
+    cursor: pointer;
+    font-size: 0.75rem;
+    line-height: 1.2;
+    text-align: center;
+    transition: border-color 0.15s, background 0.15s, color 0.15s;
+}
+
+.level-picker label strong {
+    font-size: 1.1rem;
+    color: var(--text-primary);
+}
+
+.level-picker input:checked + label {
+    border-color: var(--accent-blue);
+    background: var(--primary-soft);
+    color: var(--primary);
+    box-shadow: 0 0 0 2px rgba(65, 105, 225, 0.2);
+}
+
+.level-picker input:focus-visible + label {
+    outline: 3px solid rgba(65, 105, 225, 0.4);
+    outline-offset: 2px;
+}
+
+.skill-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 1rem;
+}
+
+.skill-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 1rem;
+    border: 1px solid var(--border);
+    border-radius: 0.9rem;
+    background: var(--surface);
+    box-shadow: 0 4px 14px var(--shadow-color);
+}
+
+.skill-card-head {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.skill-avatar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 2.5rem;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-weight: 700;
+}
+
+.skill-card-name {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    overflow-wrap: anywhere;
+}
+
+.skill-level-label {
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.skill-meter {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 4px;
+}
+
+.skill-meter span {
+    height: 8px;
+    border-radius: 4px;
+    background: var(--border);
+}
+
+.skill-meter span.is-on {
+    background: var(--accent-blue);
+}
+
+.skill-level-1 .skill-level-label { color: var(--indigo-gray); }
+.skill-level-2 .skill-level-label { color: var(--indigo-gray); }
+.skill-level-3 .skill-level-label { color: var(--accent-blue); }
+.skill-level-4 .skill-level-label { color: var(--success-ink); }
+.skill-level-5 .skill-level-label { color: var(--success-ink); }
+.skill-level-4 .skill-meter span.is-on,
+.skill-level-5 .skill-meter span.is-on { background: var(--success); }
+.skill-level-1 .skill-meter span.is-on,
+.skill-level-2 .skill-meter span.is-on { background: var(--secondary); }
+
+.skill-card-actions {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: auto;
+}
+
+.skill-card-actions form {
+    display: flex;
+    flex: 1;
+    gap: 0.4rem;
+}
+
+.skill-card-actions select {
+    min-width: 0;
 }
