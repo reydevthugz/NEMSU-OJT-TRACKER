@@ -10,13 +10,13 @@ On-the-Job Training Placement and Monitoring System built with native PHP, Boots
 
 ## Local setup
 
-1. Copy `.env.example` to `.env` if the local environment file does not exist.
+1. If `.env.example` is present, copy it to `.env`; otherwise create `.env` in the project root using the settings documented in [INSTRUCTIONS.md](./INSTRUCTIONS.md).
 2. Set `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, and `DB_PASSWORD` for your local MySQL account. Never place `.env` under `public/` or commit it.
-3. Run `php database\migrate.php`. It records applied migrations and skips ones already applied, so it is safe to rerun; it applies `002_phase4_operations.sql` on an existing database.
+3. Only for a new, empty database and after confirming the target, run `php database\migrate.php`. Do not rerun migrations on the existing project database; its migration records and Phase 4 schema have already been verified.
 4. Open `http://localhost/nemsu-ojt-tracker/`.
 5. Students can register through the public registration page. Administrator access requires an explicitly provisioned administrator; the application does not create a default account.
 
-If the database owner authorizes initial administrator provisioning, run the CLI-only PowerShell prompt from the project root:
+For a brand-new isolated installation only, and only when no administrator exists and the owner explicitly authorizes it, run the CLI-only PowerShell prompt from the project root. Administrator provisioning is already complete for the existing installation; do not run it again:
 
 ```powershell
 .\database\provision-admin.ps1
@@ -32,7 +32,7 @@ The utility refuses to create a second administrator or reuse an existing email.
 - Coordinator workflow: requirement review, skill-based matching, placement approval/start/completion, adviser assignment, reports and CSV export.
 - Supervisor workflow: attendance verification and trainee evaluations. Adviser workflow: read-only advisee monitoring.
 - Database-backed role summaries; supervisor data is limited to companies linked to that account.
-- Public, authentication, and authenticated application layouts with responsive Royal Blue/Orange theming.
+- Public, authentication, and authenticated application layouts with the Dark Blue/Orange design system.
 
 Master records are not hard-deleted. Phase 4 adds the adviser-to-student assignment, placement matching/approval, attendance, evaluations, notifications, and reports described below.
 
@@ -40,9 +40,11 @@ Master records are not hard-deleted. Phase 4 adds the adviser-to-student assignm
 
 See **[INSTRUCTIONS.md](./INSTRUCTIONS.md)** for the complete setup walkthrough, per-role usage, and a verification checklist.
 
-Run `php database\migrate.php` to apply `002_phase4_operations.sql`, then `php database\seed_defaults.php` for starter requirement types and skills (`--demo` adds demo staff accounts and a demo company).
+Phase 4 schema is already present in the current project database. Do not run `database\migrate.php`, rerun account provisioning, or seed demo records against that database. For an explicitly authorized new test database, follow the fresh-install instructions and use only isolated test data.
 
 New capabilities: student profile/skills/preferences editing, requirement uploads, coordinator requirement review, skill-based placement matching, placement approve/start/complete, attendance time in/out with supervisor verification, supervisor evaluations, adviser assignment and monitoring, notifications, and CSV reports.
+
+These workflows are present in the active routes and operations controller/model. The automated Phase 4 coverage is currently focused on placement assignment/capacity, verified-hour calculation, and CSV formula handling; the full authenticated workflows still need isolated end-to-end/browser testing.
 
 ## Phase 3 administrator features
 
@@ -69,9 +71,16 @@ php tests\admin.php
 php tests\dashboard_read_model.php
 php tests\administrator_provisioning.php
 php tests\ui_routes.php
+php tests\phase4_operations.php
 ```
 
 `tests\mysql_readonly_probe.php` inspects the configured database without writing. `tests\mysql_registration_rollback.php` verifies the BSCS association inside a transaction and rolls back its temporary account.
+
+## Current audit status
+
+The read-only audit confirmed migration records for `001_phase2_core_schema.sql`, `002_operational_workflow.sql`, and `002_phase4_operations.sql`; the required Phase 4 tables are present. No migration or provisioning command was run. The configured database reports MySQL 8.0.46, while the project target remains MySQL 8.4, so version compatibility should be validated before upgrading or deployment.
+
+The earlier `adviser_student_assignments` table and parallel legacy operational controllers/models remain in the repository/database but are not used by the active routes; current adviser operations use `adviser_students` through `OperationsController`/`OperationsModel`. They were left untouched pending an approved cleanup plan.
 
 ## Architecture
 

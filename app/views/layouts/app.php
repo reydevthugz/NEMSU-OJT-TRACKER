@@ -35,7 +35,7 @@ declare(strict_types=1);
                 ]); ?>
                 <?php require $viewPath; ?>
             </main>
-            <?php app_render_component('footer', ['variant' => 'app']); ?>
+            <?php app_render_component('footer', ['variant' => 'app', 'appBase' => $appBase]); ?>
         </div>
     </div>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>

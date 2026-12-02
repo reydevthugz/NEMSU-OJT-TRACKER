@@ -12,6 +12,6 @@ declare(strict_types=1);
     <a class="skip-link" href="#main-content">Skip to main content</a>
     <?php app_render_component('public-header', ['appBase' => $appBase]); ?>
     <?php require $viewPath; ?>
-    <?php app_render_component('footer', ['variant' => 'public']); ?>
+    <?php app_render_component('footer', ['variant' => 'public', 'appBase' => $appBase]); ?>
 </body>
 </html>

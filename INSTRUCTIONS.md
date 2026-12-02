@@ -2,9 +2,7 @@
 
 This guide takes you from the unzipped project to a working system, then walks through each role.
 
-> **Important:** the new Phase 4 code was written without being able to run PHP in the environment it was built in.
-> It passed structural checks, but **you are the first to run it**. Follow Part 4 (Verification) and report any error
-> message you see — check `storage/logs` or the Laragon/Apache error log for details.
+> **Existing installation:** the current project database is already migrated and account provisioning is complete. Do not run migrations, provisioning, demo seeding, or workflow tests that write to this database. The commands below are for a new, isolated database only.
 
 ---
 
@@ -19,7 +17,7 @@ This guide takes you from the unzipped project to a working system, then walks t
 2. Start Laragon → **Start All**.
 
 ### 3. Configure `.env`
-1. Copy `.env.example` to `.env` (in the project root, **not** in `public/`).
+1. If `.env.example` is present, copy it to `.env`; otherwise create `.env` in the project root (not in `public/`) using the settings below.
 2. Edit it:
    ```
    DB_HOST=127.0.0.1
@@ -33,21 +31,24 @@ This guide takes you from the unzipped project to a working system, then walks t
    Laragon's default MySQL user is `root` with an empty password. `OJT_LUNCH_BREAK_HOURS=1` would subtract
    1 hour from any day longer than 4 hours (leave `0` to count raw time in → time out).
 
-### 4. Create the database
+### 4. Create a database (new installation only)
 Laragon → **Database → Open (HeidiSQL)** → create a database named `nemsu_ojt_tracker`
 (collation `utf8mb4_unicode_ci`).
 
-### 5. Run the migrations
+### 5. Run migrations (new, empty database only)
 Laragon → **Terminal**, then:
 ```
 cd C:\laragon\www\nemsu-ojt-tracker
 php database\migrate.php
 ```
-You should see `Applied: 001_phase2_core_schema.sql` and `Applied: 002_phase4_operations.sql`.
+On a new, empty database, the migration runner applies every SQL file not already recorded. Never use this step against the existing project database; its migration history and required Phase 4 tables were checked read-only during the 2026-12-02 audit.
 > If your database already had migration 001 applied, you will see `Skipped: 001...` and only `002` applies — that is correct.
 > Never delete migration history.
 
-### 6. Seed the starter data
+### 6. Seed starter data (new, empty database only)
+
+Do not rerun seeding on the existing project database. Only run these commands for a fresh database after verifying that the records are absent.
+
 ```
 php database\seed_programs.php
 php database\seed_defaults.php
@@ -62,11 +63,11 @@ php database\seed_defaults.php --demo
 It prints a random password and creates `coordinator@demo.test`, `adviser@demo.test`, `supervisor@demo.test`,
 plus the company "Demo Tech Solutions" and the position "Junior Web Developer".
 
-### 7. Create the first administrator
+### 7. Create an administrator (only if none exists and explicitly authorized)
 ```
 powershell -ExecutionPolicy Bypass -File .\database\provision-admin.ps1
 ```
-Enter a name, email, and strong password when prompted. (This only works once; it refuses to create a second admin.)
+Enter a name, email, and strong password when prompted. This only works once; it refuses to create a second admin. Account provisioning was already completed for the existing installation and was not rerun during the audit.
 
 ### 8. Open the system
 Browse to **http://localhost/nemsu-ojt-tracker/** and sign in.
@@ -132,9 +133,9 @@ Students register themselves at **Register**; staff accounts are created only by
 
 ## Part 4 — Verification checklist (10–15 minutes)
 
-Run this with the demo accounts (or your own). Tick each item; report anything that fails.
+Run workflow checks only in a dedicated test database with isolated fixture accounts and records. Do not use the existing project database or real student records. Tick each item; report anything that fails.
 
-1. `php tests\authentication.php`, `php tests\admin.php`, `php tests\dashboard_read_model.php`, `php tests\ui_routes.php` all still pass.
+1. `php tests\authentication.php`, `php tests\admin.php`, `php tests\dashboard_read_model.php`, `php tests\administrator_provisioning.php`, `php tests\ui_routes.php`, and `php tests\phase4_operations.php` pass.
 2. Register a student → sign in → dashboard loads with no errors.
 3. Add a skill and a preference → appear in their lists; duplicate preference is refused.
 4. Upload a PDF requirement → status *Submitted*; uploading again is refused until it is rejected.
@@ -153,6 +154,8 @@ If something does not work, run this first. It lists what is missing (migration,
 ```
 php database\diagnose-ops.php
 ```
+
+The 2026-12-02 read-only audit found migration records for `001_phase2_core_schema.sql`, `002_operational_workflow.sql`, and `002_phase4_operations.sql`, and all required Phase 4 tables were present. The configured database reported MySQL 8.0.46; the project's stated target is MySQL 8.4.
 
 ## Troubleshooting
 

@@ -1,7 +1,6 @@
 :root {
     color-scheme: light;
     --primary: #203D78;
-    --accent-blue: #4169E1;
     --primary-hover: #172F60;
     --secondary: #f28c28;
     --secondary-hover: #db7617;
@@ -42,7 +41,7 @@
     --bs-body-bg: var(--background);
     --bs-body-color: var(--text-primary);
     --bs-border-color: var(--border);
-    --bs-focus-ring-color: rgba(65, 105, 225, 0.25);
+    --bs-focus-ring-color: rgba(32, 61, 120, 0.25);
     --bs-dropdown-link-active-bg: var(--primary);
     --bs-list-group-active-bg: var(--primary);
     --bs-list-group-active-border-color: var(--primary);
@@ -83,8 +82,8 @@ a:hover {
 .form-control:focus,
 .form-select:focus,
 .form-check-input:focus {
-    border-color: var(--accent-blue);
-    box-shadow: 0 0 0 0.25rem rgba(65, 105, 225, 0.2);
+    border-color: var(--primary);
+    box-shadow: 0 0 0 0.25rem rgba(32, 61, 120, 0.2);
 }
 
 .form-check-input:checked {
@@ -93,7 +92,7 @@ a:hover {
 }
 
 :focus-visible {
-    outline: 3px solid rgba(65, 105, 225, 0.42);
+    outline: 3px solid rgba(32, 61, 120, 0.42);
     outline-offset: 2px;
 }
 

@@ -662,6 +662,14 @@ final class OperationsModel
         $this->db->beginTransaction();
         try {
             $lock = $this->db->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql' ? ' FOR UPDATE' : '';
+            $studentStatement = $this->db->prepare(
+                'SELECT id FROM student_profiles WHERE id = :id' . $lock
+            );
+            $studentStatement->execute(['id' => $profileId]);
+            if ($studentStatement->fetch() === false) {
+                throw new DomainException('That student profile no longer exists.');
+            }
+
             $position = $this->db->prepare(
                 "SELECT cp.id, cp.available_slots, cp.status, companies.status AS company_status
                  FROM company_positions cp INNER JOIN companies ON companies.id = cp.company_id

@@ -73,8 +73,11 @@ $currentRoute = $activeAliases[$activePage] ?? $activePage;
 ?>
 <div class="sidebar-inner">
     <a class="sidebar-brand" href="<?= app_escape(app_route_url('home', $appBase)) ?>">
-        <span class="brand-mark" aria-hidden="true">N</span>
-        <span class="brand-name">NEMSU <strong>OJT TRACKER</strong></span>
+        <?php app_render_component('brand-logo', ['appBase' => $appBase]); ?>
+        <span class="brand-name">
+            <strong>NEMSU OJT Tracker</strong>
+            <small>On-the-Job Training System</small>
+        </span>
     </a>
     <div class="sidebar-role">
         <span class="sidebar-role-label">Workspace</span>

@@ -786,17 +786,24 @@ final class OperationsController
         if ($rows !== []) {
             fputcsv($output, array_keys($rows[0]));
             foreach ($rows as $row) {
-                fputcsv($output, array_map(static function (mixed $value): string {
-                    $text = (string) ($value ?? '');
-
-                    return $text !== '' && in_array($text[0], ['=', '+', '-', '@'], true) ? "'" . $text : $text;
-                }, array_values($row)));
+                fputcsv($output, array_map([self::class, 'safeCsvCell'], array_values($row)));
             }
         } else {
             fputcsv($output, ['No records']);
         }
         fclose($output);
         exit;
+    }
+
+    private static function safeCsvCell(mixed $value): string
+    {
+        $text = (string) ($value ?? '');
+        $formulaPrefix = preg_match('/^[\x00-\x20\x7f-\x9f\p{Z}\x{FEFF}]*[=+\-@＝＋－＠]/u', $text);
+        $controlPrefix = preg_match('/^[\x00-\x1f\x7f-\x9f]/', $text) === 1;
+
+        return $formulaPrefix === 1 || $formulaPrefix === false || $controlPrefix
+            ? "'" . $text
+            : $text;
     }
 
     // ------------------------------------------------------------------

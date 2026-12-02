@@ -14,7 +14,7 @@ $isRegistration = $pageKey === 'register';
     <main class="auth-shell" id="main-content">
         <section class="auth-brand-panel" aria-label="Application introduction">
             <a class="brand-lockup" href="<?= app_escape(app_route_url('home', $appBase)) ?>">
-                <span class="brand-mark" aria-hidden="true">N</span>
+                <?php app_render_component('brand-logo', ['appBase' => $appBase]); ?>
                 <span class="brand-name">NEMSU <strong>OJT TRACKER</strong></span>
             </a>
             <div>

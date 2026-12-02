@@ -44,7 +44,7 @@ return [
         'layout' => 'app',
         'role' => 'Coordinator',
         'title' => 'Coordinator dashboard',
-        'subtitle' => 'Read-only overview of current OJT records.',
+        'subtitle' => 'Placement, requirement, and student monitoring workspace.',
         'allowed_roles' => ['coordinator'],
     ],
     'dashboard/supervisor' => [

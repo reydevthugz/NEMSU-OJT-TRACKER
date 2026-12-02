@@ -8,7 +8,7 @@ NEMSU OJT TRACKER is the On-the-Job Training Placement and Monitoring System for
 
 - Provide a system for coordinating OJT placement and monitoring activities.
 - Support the intended OJT participants and coordinators through a centralized application.
-- Establish a secure, maintainable foundation before implementing operational modules.
+- Maintain a secure, maintainable foundation for OJT operational workflows.
 
 Phase 0 implemented only the foundation; placement and monitoring workflows were added in Phase 4.
 
@@ -20,7 +20,7 @@ The user roles are students, advisers, coordinators, company supervisors, and ad
 
 Implemented features include student registration and sign-in, role-protected workspaces, administrator account/reference-data management, role-specific database-backed summaries, and account-scoped notifications (Phases 2 to 3.5), plus the Phase 4 operational workflows: student profile/skills/preferences editing, requirement uploads and coordinator review, skill-based placement matching, placement approve/start/complete, attendance time in/out with supervisor verification and hour totals, supervisor evaluations, adviser assignment and monitoring, notification delivery on workflow events, and reports with CSV export.
 
-Not implemented: daily journals, biometric/GPS attendance, email/SMS notifications, and automated PHP tests for the Phase 4 code.
+Not implemented: daily journals, biometric/GPS attendance, and email/SMS notifications. Phase 4 has only focused isolated tests for placement assignment/capacity, verified-hour totals, and CSV formula handling; the remaining workflows still need automated and authenticated browser coverage.
 
 ## Technology stack
 
@@ -64,11 +64,11 @@ The application uses a lightweight MVC-inspired structure: controllers, models, 
 - Phase 2: Relational database design, native migrations, secure student registration/login/logout, sessions, CSRF, and reusable server-side role middleware.
 - Phase 3: Administrator account/reference-data management and read-only role/student records.
 - Phase 3.5: Global UI theme and unified public, authentication, and application layouts.
-- Phase 4: Operational workflows (migration `002_phase4_operations.sql`), documented in INSTRUCTIONS.md. Runtime verification follows its Part 4 checklist.
+- Phase 4: Operational workflows (migration records include `002_operational_workflow.sql` and `002_phase4_operations.sql`), documented in INSTRUCTIONS.md. Focused isolated tests pass; the full authenticated workflow checklist remains open.
 - Subsequent phases: To be defined and approved by the project owner.
 
 ## Current implementation status
 
-The Phase 2 schema migration is complete. Student registration, login/logout, session security, CSRF protection, and role middleware remain in place. Phase 3 administrator management and read-only, role-scoped dashboard/student views are available. The current MySQL verification confirmed 17 tables and one configured program; the rollback test verified that program is the official BSCS record. The global UI uses Royal Blue `#4169E1`, Orange `#F28C28`, Indigo Gray `#64748B`, white surfaces, and dark blue `#203D78`. The public home page presents the system introduction, available foundation features, intended users, and account links without exposing protected dashboards. Phase 4 operational workflows are active after migration 002 is applied.
+The existing database was inspected read-only during the 2026-12-02 audit: MySQL 8.0.46, 20 tables, two program records, and migration history for `001_phase2_core_schema.sql`, `002_operational_workflow.sql`, and `002_phase4_operations.sql`. Required Phase 4 tables and the official BSCS program were present. No migration, account provisioning, or data-writing test was run. The project target remains MySQL 8.4; test compatibility before an upgrade or deployment. The unchanged official NEMSU OJT Tracker source is `public/assets/images/nemsu-ojt-tracker-logo.png`; shared branding uses the proportion-preserving `public/assets/images/logo-mark.png` crop, with 32px favicon and 180px Apple touch icon variants generated from that mark. The design system uses Dark Blue `#203D78` as primary and Orange `#F28C28` as accent. Source routes and models implement Phase 4 operations; only focused isolated tests currently cover placement assignment/capacity, verified-hour totals, and CSV formula handling. The legacy `adviser_student_assignments` table and parallel controller/model files are not used by the active routes; `adviser_students` and `OperationsController`/`OperationsModel` are active.
 
 The official BSCS program is protected from administrative edits. Initial administrator provisioning is an explicit CLI operation, and the application does not create a default account.

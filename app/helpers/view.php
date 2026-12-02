@@ -17,6 +17,7 @@ function app_route_url(string $page, string $basePath): string
 function app_render_component(string $component, array $data = []): void
 {
     $componentFiles = [
+        'brand-logo' => dirname(__DIR__) . '/views/components/brand-logo.php',
         'sidebar' => dirname(__DIR__) . '/views/components/sidebar.php',
         'topbar' => dirname(__DIR__) . '/views/components/topbar.php',
         'footer' => dirname(__DIR__) . '/views/components/footer.php',

@@ -5,7 +5,7 @@ declare(strict_types=1);
 ?>
 <header class="home-topbar">
     <a class="brand-lockup" href="<?= app_escape(app_route_url('home', $appBase)) ?>">
-        <span class="brand-mark" aria-hidden="true">N</span>
+        <?php app_render_component('brand-logo', ['appBase' => $appBase]); ?>
         <span class="brand-name">NEMSU <strong>OJT TRACKER</strong></span>
     </a>
     <nav class="home-actions" aria-label="Main navigation">
